@@ -48,64 +48,7 @@
             <button class="btn btn-secondary" id="processBtn">Process Data</button>
           </div>
 
-          <div class="divider">
-            <span>OR</span>
-          </div>
-
-          <div class="manual-entry">
-            <h3>Add Sample Trade</h3>
-            <form id="tradeForm">
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Timestamp</label>
-                  <input type="datetime-local" id="timestamp" required>
-                </div>
-                <div class="form-group">
-                  <label>Action</label>
-                  <select id="action" required>
-                    <option value="">Select</option>
-                    <option value="BUY">Buy</option>
-                    <option value="SELL">Sell</option>
-                  </select>
-                </div>
-              </div>
-              
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Asset</label>
-                  <input type="text" id="asset" placeholder="e.g., AAPL" required>
-                </div>
-                <div class="form-group">
-                  <label>Quantity</label>
-                  <input type="number" id="quantity" min="1" required>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Entry Price</label>
-                  <input type="number" id="entryPrice" step="0.01" min="0" required>
-                </div>
-                <div class="form-group">
-                  <label>Exit Price</label>
-                  <input type="number" id="exitPrice" step="0.01" min="0">
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label>P/L</label>
-                  <input type="number" id="profitLoss" step="0.01">
-                </div>
-                <div class="form-group">
-                  <label>Account Balance</label>
-                  <input type="number" id="balance" step="0.01" min="0" required>
-                </div>
-              </div>
-
-              <button type="submit" class="btn btn-primary">Add Trade</button>
-            </form>
-          </div>
+          
         </div>
       </section>
 

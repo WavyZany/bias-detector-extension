@@ -1,0 +1,22 @@
+{
+  "name": "bias-detector-extension",
+  "version": "1.0.0",
+  "description": "**National Bank of Canada Electronic Trading Technology - ©2026**",
+  "main": "analyzer.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "openai": "^6.18.0",
+    "zod": "^4.3.6"
+  }
+}
