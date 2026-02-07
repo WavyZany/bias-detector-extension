@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NBC Bias Detector</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-section">
+        <div class="logo-icon">📊</div>
+        <div class="header-text">
+          <h1>Bias Detector</h1>
+          <p class="subtitle">National Bank Trading Intelligence</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Tab Navigation -->
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="upload">Upload Data</button>
+        <button class="tab-btn" data-tab="analyze">Analysis</button>
+        <button class="tab-btn" data-tab="insights">Insights</button>
+        <button class="tab-btn" data-tab="compare">Compare</button>
+      </nav>
+
+      <!-- Upload Tab -->
+      <section class="tab-content active" id="upload-tab">
+        <div class="upload-section">
+          <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <h3>Upload Trading History</h3>
+            <p>Drop your CSV or Excel file here, or click to browse</p>
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" hidden>
+            <button class="btn btn-primary" id="browseBtn">Browse Files</button>
+          </div>
+          
+          <div class="file-info" id="fileInfo" style="display: none;">
+            <div class="file-details">
+              <span class="file-name" id="fileName"></span>
+              <span class="file-size" id="fileSize"></span>
+            </div>
+            <button class="btn btn-secondary" id="processBtn">Process Data</button>
+          </div>
+
+          <div class="divider">
+            <span>OR</span>
+          </div>
+
+          <div class="manual-entry">
+            <h3>Add Sample Trade</h3>
+            <form id="tradeForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Timestamp</label>
+                  <input type="datetime-local" id="timestamp" required>
+                </div>
+                <div class="form-group">
+                  <label>Action</label>
+                  <select id="action" required>
+                    <option value="">Select</option>
+                    <option value="BUY">Buy</option>
+                    <option value="SELL">Sell</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Asset</label>
+                  <input type="text" id="asset" placeholder="e.g., AAPL" required>
+                </div>
+                <div class="form-group">
+                  <label>Quantity</label>
+                  <input type="number" id="quantity" min="1" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Entry Price</label>
+                  <input type="number" id="entryPrice" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                  <label>Exit Price</label>
+                  <input type="number" id="exitPrice" step="0.01" min="0">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>P/L</label>
+                  <input type="number" id="profitLoss" step="0.01">
+                </div>
+                <div class="form-group">
+                  <label>Account Balance</label>
+                  <input type="number" id="balance" step="0.01" min="0" required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Add Trade</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Analysis Tab -->
+      <section class="tab-content" id="analyze-tab">
+        <div class="analysis-section">
+          <div class="loading" id="analysisLoading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Analyzing your trading patterns...</p>
+          </div>
+
+          <div class="analysis-results" id="analysisResults" style="display: none;">
+            <!-- Trading Overview -->
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-label">Total Trades</div>
+                <div class="stat-value" id="totalTrades">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Win Rate</div>
+                <div class="stat-value" id="winRate">0%</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Total P/L</div>
+                <div class="stat-value" id="totalPL">$0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Avg Trade Size</div>
+                <div class="stat-value" id="avgTradeSize">$0</div>
+              </div>
+            </div>
+
+            <!-- Bias Detection Results -->
+            <div class="bias-results">
+              <h3>Detected Biases</h3>
+              <div id="biasCards"></div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-section">
+              <div class="chart-card">
+                <h4>P/L Timeline</h4>
+                <canvas id="plChart"></canvas>
+              </div>
+              <div class="chart-card">
+                <h4>Trade Frequency Heatmap</h4>
+                <div id="heatmap"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="no-data" id="noDataMessage">
+            <p>📊 No trading data available. Please upload your trading history first.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Insights Tab -->
+      <section class="tab-content" id="insights-tab">
+        <div class="insights-section">
+          <div class="no-data" id="noInsightsMessage">
+            <p>💡 Analysis insights will appear here after processing your data.</p>
+          </div>
+
+          <div class="insights-content" id="insightsContent" style="display: none;">
+            <!-- Personalized Recommendations -->
+            <div class="recommendations-section">
+              <h3>Personalized Recommendations</h3>
+              <div id="recommendationsList"></div>
+            </div>
+
+            <!-- Behavioral Patterns -->
+            <div class="patterns-section">
+              <h3>Your Trading Patterns</h3>
+              <div id="patternsList"></div>
+            </div>
+
+            <!-- AI Coach -->
+            <div class="coach-section">
+              <h3>AI Trading Coach</h3>
+              <div class="coach-chat" id="coachChat">
+                <div class="coach-messages" id="coachMessages"></div>
+                <div class="coach-input">
+                  <input type="text" id="coachInput" placeholder="Ask your AI coach anything...">
+                  <button id="coachSend" class="btn btn-icon">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compare Tab -->
+      <section class="tab-content" id="compare-tab">
+        <div class="compare-section">
+          <h3>Compare Future Trade</h3>
+          <p class="description">Upload a screenshot or enter details of a potential trade to see how it compares with your bias patterns.</p>
+          
+          <div class="compare-upload">
+            <div class="image-upload-area" id="imageUploadArea">
+              <div class="upload-icon">📸</div>
+              <p>Upload trade screenshot or stock chart</p>
+              <input type="file" id="imageInput" accept="image/*" hidden>
+              <button class="btn btn-primary" id="imageBrowseBtn">Browse Images</button>
+            </div>
+            <div class="image-preview" id="imagePreview" style="display: none;">
+              <img id="previewImage" alt="Trade preview">
+              <button class="btn btn-secondary" id="analyzeImageBtn">Analyze Trade</button>
+            </div>
+          </div>
+
+          <div class="comparison-results" id="comparisonResults" style="display: none;">
+            <h4>Trade Analysis</h4>
+            <div id="comparisonContent"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>National Bank of Canada Electronic Trading Technology - ©2026</p>
+    </footer>
+  </div>
+
+  <script src="lib/xlsx.full.min.js"></script>
+  <script src="lib/papaparse.min.js"></script>
+  <script src="lib/chart.min.js"></script>
+  <script src="analyzer.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
