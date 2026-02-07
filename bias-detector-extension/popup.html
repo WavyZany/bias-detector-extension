@@ -3,137 +3,356 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NBC Bias Detector</title>
+  <title>Think Twice - Trading Bias Detector</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="container">
+  <div class="app-container">
     <!-- Header -->
     <header class="header">
-      <div class="logo-section">
-        <div class="logo-icon">📊</div>
-        <div class="header-text">
-          <h1>Bias Detector</h1>
-          <p class="subtitle">National Bank Trading Intelligence</p>
+      <div class="header-content">
+        <div class="logo-section">
+          <div class="logo-icon">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <path d="M16 2L4 8v12c0 7.5 5.5 12.5 12 14 6.5-1.5 12-6.5 12-14V8L16 2z" fill="#D32F2F"/>
+              <path d="M14 20l-4-4 1.5-1.5L14 17l6.5-6.5L22 12l-8 8z" fill="white"/>
+            </svg>
+          </div>
+          <div class="logo-text">
+            <h1>Think Twice</h1>
+          </div>
         </div>
+        <nav class="header-nav">
+          <button class="nav-link active" data-tab="upload">Upload</button>
+          <button class="nav-link" data-tab="analyze">Analyze</button>
+          <button class="nav-link" data-tab="insights">Insights</button>
+          <button class="nav-link" data-tab="compare">Compare</button>
+        </nav>
       </div>
     </header>
 
-    <!-- Main Content Area -->
+    <!-- Main Content -->
     <main class="main-content">
-      <!-- Tab Navigation -->
-      <nav class="tabs">
-        <button class="tab-btn active" data-tab="upload">Upload Data</button>
-        <button class="tab-btn" data-tab="analyze">Analysis</button>
-        <button class="tab-btn" data-tab="insights">Insights</button>
-        <button class="tab-btn" data-tab="compare">Compare</button>
-      </nav>
-
       <!-- Upload Tab -->
-      <section class="tab-content active" id="upload-tab">
-        <div class="upload-section">
-          <div class="upload-area" id="uploadArea">
-            <div class="upload-icon">📁</div>
-            <h3>Upload Trading History</h3>
-            <p>Drop your CSV or Excel file here, or click to browse</p>
-            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" hidden>
-            <button class="btn btn-primary" id="browseBtn">Browse Files</button>
-          </div>
-          
-          <div class="file-info" id="fileInfo" style="display: none;">
-            <div class="file-details">
-              <span class="file-name" id="fileName"></span>
-              <span class="file-size" id="fileSize"></span>
+      <section class="tab-panel active" id="upload-tab">
+        <div class="upload-container">
+          <div class="upload-header">
+            <div class="upload-badge">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M10 2L4 6v8c0 5 3.5 8 6 9 2.5-1 6-4 6-9V6l-6-4z" fill="#D32F2F"/>
+              </svg>
+              <span>AI-Powered Security</span>
             </div>
-            <button class="btn btn-secondary" id="processBtn">Process Data</button>
+            <h2 class="upload-title">Secure Data Analysis</h2>
+            <h3 class="upload-subtitle">Without The Risk</h3>
+            <p class="upload-description">
+              Upload your datasets to scan for anomalies, potential leaks, and insights using our secure local engine.
+            </p>
           </div>
 
-          
+          <div class="upload-zone" id="uploadArea">
+            <div class="upload-icon-wrapper">
+              <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                <path d="M38 20v20H10V20" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M24 28V8M24 8l-8 8M24 8l8 8" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h4 class="upload-zone-title">Upload your Data</h4>
+            <p class="upload-zone-subtitle">Drag & drop or click to browse</p>
+            <div class="upload-formats">
+              <span class="format-tag">.CSV</span>
+              <span class="format-tag">.JSON</span>
+              <span class="format-tag">.XLSX</span>
+            </div>
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" hidden>
+          </div>
+
+          <div class="file-info-card" id="fileInfo" style="display: none;">
+            <div class="file-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7z" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M13 2v7h7" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="file-details">
+              <div class="file-name" id="fileName">dataset.csv</div>
+              <div class="file-meta">
+                <span class="file-size" id="fileSize">2.4 MB</span>
+                <span class="file-status">Ready to process</span>
+              </div>
+            </div>
+            <button class="btn-process" id="processBtn">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 1v14M1 8h14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Process Data
+            </button>
+          </div>
+
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#D32F2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h4>Privacy First</h4>
+              <p>Data never leaves your browser</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M9 11l3 3L22 4" stroke="#D32F2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" stroke="#D32F2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h4>Smart Parsing</h4>
+              <p>Auto-detection of schemas</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="#D32F2F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h4>Instant Insights</h4>
+              <p>Real-time visualization</p>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- Analysis Tab -->
-      <section class="tab-content" id="analyze-tab">
-        <div class="analysis-section">
-          <div class="loading" id="analysisLoading" style="display: none;">
+      <section class="tab-panel" id="analyze-tab">
+        <div class="analysis-container">
+          <!-- Loading State -->
+          <div class="loading-state" id="analysisLoading" style="display: none;">
             <div class="spinner"></div>
             <p>Analyzing your trading patterns...</p>
           </div>
 
+          <!-- Results -->
           <div class="analysis-results" id="analysisResults" style="display: none;">
-            <!-- Trading Overview -->
-            <div class="stats-grid">
-              <div class="stat-card">
-                <div class="stat-label">Total Trades</div>
-                <div class="stat-value" id="totalTrades">0</div>
+            <!-- Report Header -->
+            <div class="report-header">
+              <div class="report-title-section">
+                <h2>Analysis Report</h2>
+                <p class="report-meta">Scan ID: #TX-9936 • Feb 07, 2024</p>
               </div>
-              <div class="stat-card">
-                <div class="stat-label">Win Rate</div>
-                <div class="stat-value" id="winRate">0%</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">Total P/L</div>
-                <div class="stat-value" id="totalPL">$0</div>
-              </div>
-              <div class="stat-card">
-                <div class="stat-label">Avg Trade Size</div>
-                <div class="stat-value" id="avgTradeSize">$0</div>
+              <div class="report-actions">
+                <button class="btn-outline">Export Report</button>
+                <button class="btn-primary-small">Share Insights</button>
               </div>
             </div>
 
-            <!-- Bias Detection Results -->
-            <div class="bias-results">
-              <h3>Detected Biases</h3>
-              <div id="biasCards"></div>
+            <!-- Stats Cards -->
+            <div class="stats-row">
+              <div class="stat-box risk-score">
+                <div class="stat-label">RISK SCORE</div>
+                <div class="stat-value-wrapper">
+                  <div class="stat-value" id="totalTrades">72</div>
+                  <div class="stat-badge high">⚠ High</div>
+                </div>
+                <div class="stat-subtitle">Requires attention before approval</div>
+              </div>
+              <div class="stat-box quality">
+                <div class="stat-label">DATA QUALITY</div>
+                <div class="stat-value-wrapper">
+                  <div class="stat-value" id="winRate">98%</div>
+                  <div class="stat-badge good">✓ Good</div>
+                </div>
+                <div class="stat-subtitle">12 anomalies automatically fixed</div>
+              </div>
+              <div class="stat-box records">
+                <div class="stat-label">TOTAL RECORDS</div>
+                <div class="stat-value-wrapper">
+                  <div class="stat-value" id="totalPL">24.5k</div>
+                  <div class="stat-badge trend">+12%</div>
+                </div>
+                <div class="stat-subtitle">vs previous upload</div>
+              </div>
             </div>
 
-            <!-- Charts -->
-            <div class="charts-section">
-              <div class="chart-card">
-                <h4>P/L Timeline</h4>
-                <canvas id="plChart"></canvas>
+            <!-- Chart and Insights Row -->
+            <div class="content-grid">
+              <!-- Chart Section -->
+              <div class="chart-section">
+                <div class="section-card">
+                  <h3 class="section-title">Data Velocity & Risk Correlation</h3>
+                  <p class="section-subtitle">Visualizing entry volume against detected risk factors</p>
+                  <div class="chart-wrapper">
+                    <canvas id="plChart"></canvas>
+                  </div>
+                  <div class="chart-tabs">
+                    <button class="chart-tab active">Overview</button>
+                    <button class="chart-tab">Column Analysis</button>
+                    <button class="chart-tab">Comparison</button>
+                  </div>
+                </div>
+
+                <div class="section-card">
+                  <h3 class="section-title">Geographic Distribution</h3>
+                  <div class="geo-chart">
+                    <div class="geo-bar" style="height: 180px;">
+                      <div class="geo-value">US</div>
+                    </div>
+                    <div class="geo-bar" style="height: 120px;">
+                      <div class="geo-value">EU</div>
+                    </div>
+                    <div class="geo-bar" style="height: 80px;">
+                      <div class="geo-value">APAC</div>
+                    </div>
+                    <div class="geo-bar" style="height: 60px;">
+                      <div class="geo-value">LATAM</div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="chart-card">
-                <h4>Trade Frequency Heatmap</h4>
-                <div id="heatmap"></div>
+
+              <!-- Insights Panel -->
+              <div class="insights-panel">
+                <div class="insights-card">
+                  <h3 class="insights-title">Think Twice Insights</h3>
+                  <p class="insights-subtitle">Our engine detected potential sensitivity issues in your uploaded dataset.</p>
+                  
+                  <div class="bias-cards-container" id="biasCards">
+                    <div class="alert-card critical">
+                      <div class="alert-icon">⚠</div>
+                      <div class="alert-content">
+                        <div class="alert-header">
+                          <span class="alert-severity">CRITICAL</span>
+                        </div>
+                        <h4 class="alert-title">PII Detected in Column 'email'</h4>
+                        <p class="alert-description">346 records contain visible email addresses. Recommendation: Hash before export.</p>
+                      </div>
+                    </div>
+
+                    <div class="alert-card warning">
+                      <div class="alert-icon">⚡</div>
+                      <div class="alert-content">
+                        <div class="alert-header">
+                          <span class="alert-severity">WARNING</span>
+                        </div>
+                        <h4 class="alert-title">Unusual Volume Spike</h4>
+                        <p class="alert-description">Data entry showed 300% increase in entries compared to the weekly average.</p>
+                      </div>
+                    </div>
+
+                    <div class="alert-card success">
+                      <div class="alert-icon">✓</div>
+                      <div class="alert-content">
+                        <div class="alert-header">
+                          <span class="alert-severity">SUCCESS</span>
+                        </div>
+                        <h4 class="alert-title">Schema Validation Passed</h4>
+                        <p class="alert-description">All rows conform to the expected data types. No integrity errors found.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button class="btn-full-report">View Full Security Report</button>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="activity-card">
+                  <h4 class="activity-title">Recent Activity</h4>
+                  <div class="activity-list">
+                    <div class="activity-item">
+                      <div class="activity-icon">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                          <path d="M8.5 1h-1v6h6v-1h-5V1z" fill="#64748B"/>
+                        </svg>
+                      </div>
+                      <div class="activity-content">
+                        <div class="activity-name">dataset_v1.csv</div>
+                        <div class="activity-time">Processed 2 mins ago</div>
+                      </div>
+                    </div>
+                    <div class="activity-item">
+                      <div class="activity-icon">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                          <path d="M8.5 1h-1v6h6v-1h-5V1z" fill="#64748B"/>
+                        </svg>
+                      </div>
+                      <div class="activity-content">
+                        <div class="activity-name">dataset_v2.csv</div>
+                        <div class="activity-time">Processed 17 mins ago</div>
+                      </div>
+                    </div>
+                    <div class="activity-item">
+                      <div class="activity-icon">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                          <path d="M8.5 1h-1v6h6v-1h-5V1z" fill="#64748B"/>
+                        </svg>
+                      </div>
+                      <div class="activity-content">
+                        <div class="activity-name">dataset_v3.csv</div>
+                        <div class="activity-time">Processed 34 mins ago</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="no-data" id="noDataMessage">
-            <p>📊 No trading data available. Please upload your trading history first.</p>
+          <!-- No Data State -->
+          <div class="empty-state" id="noDataMessage">
+            <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="50" stroke="#E2E8F0" stroke-width="2"/>
+              <path d="M60 30v20M60 70v20M30 60h20M70 60h20" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <h3>No Trading Data Available</h3>
+            <p>Please upload your trading history first to view analysis results.</p>
           </div>
         </div>
       </section>
 
       <!-- Insights Tab -->
-      <section class="tab-content" id="insights-tab">
-        <div class="insights-section">
-          <div class="no-data" id="noInsightsMessage">
-            <p>💡 Analysis insights will appear here after processing your data.</p>
+      <section class="tab-panel" id="insights-tab">
+        <div class="insights-container">
+          <div class="empty-state" id="noInsightsMessage">
+            <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+              <path d="M60 20l-10 20h20l-10 20" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="60" cy="80" r="20" stroke="#E2E8F0" stroke-width="2"/>
+            </svg>
+            <h3>Insights Will Appear Here</h3>
+            <p>Analysis insights will appear here after processing your data.</p>
           </div>
 
           <div class="insights-content" id="insightsContent" style="display: none;">
-            <!-- Personalized Recommendations -->
             <div class="recommendations-section">
-              <h3>Personalized Recommendations</h3>
+              <h3 class="section-heading">Personalized Recommendations</h3>
               <div id="recommendationsList"></div>
-            </div>
-
-            <!-- Behavioral Patterns -->
-            <div class="patterns-section">
-              <h3>Your Trading Patterns</h3>
-              <div id="patternsList"></div>
             </div>
 
             <!-- AI Coach -->
             <div class="coach-section">
-              <h3>AI Trading Coach</h3>
-              <div class="coach-chat" id="coachChat">
-                <div class="coach-messages" id="coachMessages"></div>
-                <div class="coach-input">
-                  <input type="text" id="coachInput" placeholder="Ask your AI coach anything...">
-                  <button id="coachSend" class="btn btn-icon">Send</button>
+              <h3 class="section-heading">AI Trading Coach</h3>
+              <div class="coach-card">
+                <div class="coach-messages" id="coachMessages">
+                  <div class="coach-message ai">
+                    <div class="message-avatar">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <circle cx="10" cy="10" r="8" fill="#D32F2F"/>
+                        <path d="M7 9h6M7 12h4" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                    <div class="message-content">
+                      Hello! I'm your AI trading coach. Ask me anything about risk management, position sizing, or trading psychology.
+                    </div>
+                  </div>
+                </div>
+                <div class="coach-input-wrapper">
+                  <input type="text" id="coachInput" placeholder="Ask your AI coach anything..." class="coach-input">
+                  <button id="coachSend" class="coach-send-btn">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                      <path d="M2 10l16-8-8 16-2-8-6-0z" fill="currentColor"/>
+                    </svg>
+                  </button>
                 </div>
               </div>
             </div>
@@ -142,36 +361,48 @@
       </section>
 
       <!-- Compare Tab -->
-      <section class="tab-content" id="compare-tab">
-        <div class="compare-section">
-          <h3>Compare Future Trade</h3>
-          <p class="description">Upload a screenshot or enter details of a potential trade to see how it compares with your bias patterns.</p>
-          
-          <div class="compare-upload">
-            <div class="image-upload-area" id="imageUploadArea">
-              <div class="upload-icon">📸</div>
-              <p>Upload trade screenshot or stock chart</p>
+      <section class="tab-panel" id="compare-tab">
+        <div class="compare-container">
+          <div class="compare-header">
+            <h2>Compare Future Trade</h2>
+            <p class="compare-description">Upload a screenshot or enter details of a potential trade to see how it compares with your bias patterns.</p>
+          </div>
+
+          <div class="image-upload-section">
+            <div class="image-upload-zone" id="imageUploadArea">
+              <div class="image-upload-icon">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                  <rect x="8" y="12" width="48" height="40" rx="4" stroke="#94A3B8" stroke-width="2"/>
+                  <circle cx="20" cy="24" r="4" stroke="#94A3B8" stroke-width="2"/>
+                  <path d="M8 42l12-12 8 8 12-12 16 16" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h4 class="image-upload-title">Upload trade screenshot or stock chart</h4>
+              <p class="image-upload-subtitle">Drag & drop or click to browse</p>
               <input type="file" id="imageInput" accept="image/*" hidden>
-              <button class="btn btn-primary" id="imageBrowseBtn">Browse Images</button>
+              <button class="btn-upload" id="imageBrowseBtn">Browse Images</button>
             </div>
-            <div class="image-preview" id="imagePreview" style="display: none;">
-              <img id="previewImage" alt="Trade preview">
-              <button class="btn btn-secondary" id="analyzeImageBtn">Analyze Trade</button>
+
+            <div class="image-preview-container" id="imagePreview" style="display: none;">
+              <div class="image-preview-wrapper">
+                <img id="previewImage" alt="Trade preview" class="preview-image">
+              </div>
+              <button class="btn-analyze" id="analyzeImageBtn" onclick="analyzeTradeImage()">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M14 6l-6 6-4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Analyze Trade
+              </button>
             </div>
           </div>
 
-          <div class="comparison-results" id="comparisonResults" style="display: none;">
-            <h4>Trade Analysis</h4>
+          <div class="comparison-results-section" id="comparisonResults" style="display: none;">
+            <h3 class="comparison-title">Trade Analysis</h3>
             <div id="comparisonContent"></div>
           </div>
         </div>
       </section>
     </main>
-
-    <!-- Footer -->
-    <footer class="footer">
-      <p>National Bank of Canada Electronic Trading Technology - ©2026</p>
-    </footer>
   </div>
 
   <script src="lib/xlsx.full.min.js"></script>

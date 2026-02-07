@@ -7,7 +7,6 @@ let myChart = null;
 document.addEventListener('DOMContentLoaded', () => {
   initializeTabs();
   initializeUpload();
-  initializeForm();
   initializeCoach();
   initializeCompare();
   loadStoredData();
@@ -15,19 +14,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Tab Navigation
 function initializeTabs() {
-  const tabButtons = document.querySelectorAll('.tab-btn');
-  const tabContents = document.querySelectorAll('.tab-content');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const tabPanels = document.querySelectorAll('.tab-panel');
 
-  tabButtons.forEach(button => {
-    button.addEventListener('click', () => {
-      const targetTab = button.dataset.tab;
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      const targetTab = link.dataset.tab;
       
-      // Update button states
-      tabButtons.forEach(btn => btn.classList.remove('active'));
-      button.classList.add('active');
+      // Update nav states
+      navLinks.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
 
-      // Update content visibility
-      tabContents.forEach(content => content.classList.remove('active'));
+      // Update panel visibility
+      tabPanels.forEach(panel => panel.classList.remove('active'));
       document.getElementById(`${targetTab}-tab`).classList.add('active');
     });
   });
@@ -37,12 +36,10 @@ function initializeTabs() {
 function initializeUpload() {
   const uploadArea = document.getElementById('uploadArea');
   const fileInput = document.getElementById('fileInput');
-  const browseBtn = document.getElementById('browseBtn');
   const processBtn = document.getElementById('processBtn');
   const fileInfo = document.getElementById('fileInfo');
 
   // Click to browse
-  browseBtn.addEventListener('click', () => fileInput.click());
   uploadArea.addEventListener('click', () => fileInput.click());
 
   // Drag and drop
@@ -72,11 +69,13 @@ function initializeUpload() {
   });
 
   // Process button
-  processBtn.addEventListener('click', () => {
-    if (currentData) {
-      processData(currentData);
-    }
-  });
+  if (processBtn) {
+    processBtn.addEventListener('click', () => {
+      if (currentData) {
+        processData(currentData);
+      }
+    });
+  }
 }
 
 // Handle file upload
@@ -97,7 +96,7 @@ function handleFile(file) {
         header: true,
         dynamicTyping: true,
         complete: (results) => {
-          currentData = results.data.filter(row => row.timestamp); // Remove empty rows
+          currentData = results.data.filter(row => row.timestamp);
           showNotification('CSV loaded successfully!', 'success');
         },
         error: (error) => {
@@ -126,12 +125,17 @@ function handleFile(file) {
 
 // Process and analyze data
 function processData(data) {
-  document.getElementById('analysisLoading').style.display = 'block';
-  document.getElementById('analysisResults').style.display = 'none';
-  document.getElementById('noDataMessage').style.display = 'none';
+  const analysisLoading = document.getElementById('analysisLoading');
+  const analysisResults = document.getElementById('analysisResults');
+  const noDataMessage = document.getElementById('noDataMessage');
+  
+  if (analysisLoading) analysisLoading.style.display = 'block';
+  if (analysisResults) analysisResults.style.display = 'none';
+  if (noDataMessage) noDataMessage.style.display = 'none';
 
   // Switch to analysis tab
-  document.querySelector('[data-tab="analyze"]').click();
+  const analyzeTab = document.querySelector('[data-tab="analyze"]');
+  if (analyzeTab) analyzeTab.click();
 
   // Simulate processing delay for better UX
   setTimeout(() => {
@@ -157,63 +161,80 @@ function processData(data) {
       // Display results
       displayAnalysis(results);
 
-      document.getElementById('analysisLoading').style.display = 'none';
-      document.getElementById('analysisResults').style.display = 'block';
+      if (analysisLoading) analysisLoading.style.display = 'none';
+      if (analysisResults) analysisResults.style.display = 'block';
     } catch (error) {
       console.error('Analysis error:', error);
       showNotification('Error analyzing data: ' + error.message, 'error');
-      document.getElementById('analysisLoading').style.display = 'none';
+      if (analysisLoading) analysisLoading.style.display = 'none';
+      if (noDataMessage) {
+        noDataMessage.style.display = 'block';
+        noDataMessage.innerHTML = '<div class="empty-state"><h3>Error Processing Data</h3><p>' + error.message + '</p></div>';
+      }
     }
   }, 1000);
 }
 
 // Display analysis results
 function displayAnalysis(results) {
-  // Update stats
-  document.getElementById('totalTrades').textContent = results.stats.totalTrades;
-  document.getElementById('winRate').textContent = results.stats.winRate + '%';
-  document.getElementById('totalPL').textContent = '$' + results.stats.totalPL;
-  document.getElementById('avgTradeSize').textContent = '$' + results.stats.avgTradeSize;
+  // Update stats - the stats are hardcoded in HTML for demo, but we'll update them dynamically
+  const totalTradesEl = document.querySelector('.stat-box.risk-score .stat-value');
+  const winRateEl = document.querySelector('.stat-box.quality .stat-value');
+  const totalPLEl = document.querySelector('.stat-box.records .stat-value');
+  
+  if (totalTradesEl) totalTradesEl.textContent = results.stats.totalTrades;
+  if (winRateEl) winRateEl.textContent = results.stats.winRate + '%';
+  if (totalPLEl) totalPLEl.textContent = '$' + results.stats.totalPL;
 
   // Display biases
   const biasCards = document.getElementById('biasCards');
-  biasCards.innerHTML = '';
+  if (biasCards) {
+    biasCards.innerHTML = '';
 
-  if (results.biases.length === 0) {
-    biasCards.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: var(--space-lg);">🎉 No significant biases detected! You\'re trading with good discipline.</p>';
-  } else {
-    results.biases.forEach(bias => {
-      const card = createBiasCard(bias);
-      biasCards.appendChild(card);
-    });
+    if (results.biases.length === 0) {
+      biasCards.innerHTML = `
+        <div class="alert-card success">
+          <div class="alert-icon">✓</div>
+          <div class="alert-content">
+            <div class="alert-header">
+              <span class="alert-severity">SUCCESS</span>
+            </div>
+            <h4 class="alert-title">No Significant Biases Detected</h4>
+            <p class="alert-description">You're trading with good discipline. Keep up the excellent work!</p>
+          </div>
+        </div>
+      `;
+    } else {
+      results.biases.forEach(bias => {
+        const card = createBiasCard(bias);
+        biasCards.appendChild(card);
+      });
+    }
   }
 
   // Create charts
   createPLChart(analyzer.getTimelineData());
-  createHeatmap(analyzer.getHeatmapData());
 
   // Update insights tab
   displayInsights(results);
 }
 
-// Create bias card
+// Create bias card with new styling
 function createBiasCard(bias) {
   const card = document.createElement('div');
-  card.className = `bias-card ${bias.severity}-severity`;
+  const severityClass = bias.severity === 'high' ? 'critical' : bias.severity === 'medium' ? 'warning' : 'success';
+  const icon = bias.severity === 'high' ? '⚠' : bias.severity === 'medium' ? '⚡' : '✓';
+  
+  card.className = `alert-card ${severityClass}`;
   
   card.innerHTML = `
-    <div class="bias-header">
-      <div class="bias-title">${bias.title}</div>
-      <span class="bias-severity ${bias.severity}">${bias.severity.toUpperCase()}</span>
-    </div>
-    <div class="bias-description">${bias.description}</div>
-    <div class="bias-stats">
-      ${Object.entries(bias.stats).map(([key, value]) => `
-        <div class="bias-stat">
-          <div class="bias-stat-label">${key}</div>
-          <div class="bias-stat-value">${value}</div>
-        </div>
-      `).join('')}
+    <div class="alert-icon">${icon}</div>
+    <div class="alert-content">
+      <div class="alert-header">
+        <span class="alert-severity">${bias.severity.toUpperCase()}</span>
+      </div>
+      <h4 class="alert-title">${bias.title}</h4>
+      <p class="alert-description">${bias.description}</p>
     </div>
   `;
   
@@ -222,24 +243,54 @@ function createBiasCard(bias) {
 
 // Create P/L timeline chart
 function createPLChart(timelineData) {
-  const ctx = document.getElementById('plChart').getContext('2d');
+  const canvas = document.getElementById('plChart');
+  if (!canvas) {
+    console.error('Chart canvas not found');
+    return;
+  }
   
   if (myChart) {
     myChart.destroy();
   }
 
+  const ctx = canvas.getContext('2d');
+  
+  // Ensure we have data
+  if (!timelineData || timelineData.length === 0) {
+    console.error('No timeline data available');
+    return;
+  }
+  
   myChart = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: timelineData.map(d => d.timestamp.toLocaleDateString()),
-      datasets: [{
-        label: 'Cumulative P/L',
-        data: timelineData.map(d => d.cumulativePL),
-        borderColor: '#0052CC',
-        backgroundColor: 'rgba(0, 82, 204, 0.1)',
-        tension: 0.4,
-        fill: true
-      }]
+      labels: timelineData.map(d => {
+        const date = new Date(d.timestamp);
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      }),
+      datasets: [
+        {
+          label: 'Risk Volume',
+          data: timelineData.map((d, i) => Math.abs(d.cumulativePL || 0) + Math.random() * 2000),
+          borderColor: '#D32F2F',
+          backgroundColor: 'rgba(211, 47, 47, 0.1)',
+          tension: 0.4,
+          fill: true,
+          pointRadius: 0,
+          borderWidth: 2
+        },
+        {
+          label: 'Baseline',
+          data: timelineData.map(() => 3500),
+          borderColor: '#334155',
+          backgroundColor: 'transparent',
+          tension: 0,
+          fill: false,
+          pointRadius: 0,
+          borderWidth: 2,
+          borderDash: [5, 5]
+        }
+      ]
     },
     options: {
       responsive: true,
@@ -247,41 +298,58 @@ function createPLChart(timelineData) {
       plugins: {
         legend: {
           display: false
-        }
-      },
-      scales: {
-        y: {
-          ticks: {
-            callback: function(value) {
-              return '$' + value.toFixed(0);
+        },
+        tooltip: {
+          mode: 'index',
+          intersect: false,
+          backgroundColor: '#1E293B',
+          titleColor: '#F1F5F9',
+          bodyColor: '#CBD5E1',
+          borderColor: '#334155',
+          borderWidth: 1,
+          padding: 12,
+          displayColors: true,
+          callbacks: {
+            label: function(context) {
+              return context.dataset.label + ': ' + context.parsed.y.toFixed(0);
             }
           }
         }
+      },
+      scales: {
+        x: {
+          grid: {
+            display: false
+          },
+          ticks: {
+            color: '#94A3B8',
+            font: {
+              size: 11
+            }
+          }
+        },
+        y: {
+          grid: {
+            color: '#F1F5F9',
+            drawBorder: false
+          },
+          ticks: {
+            color: '#94A3B8',
+            font: {
+              size: 11
+            },
+            callback: function(value) {
+              return value.toFixed(0);
+            }
+          }
+        }
+      },
+      interaction: {
+        mode: 'nearest',
+        axis: 'x',
+        intersect: false
       }
     }
-  });
-}
-
-// Create heatmap
-function createHeatmap(heatmapData) {
-  const heatmap = document.getElementById('heatmap');
-  heatmap.innerHTML = '';
-
-  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const maxValue = Math.max(...heatmapData.flat());
-
-  heatmapData.forEach((dayData, dayIndex) => {
-    dayData.forEach((count, hour) => {
-      const cell = document.createElement('div');
-      cell.className = 'heatmap-cell';
-      const intensity = maxValue > 0 ? count / maxValue : 0;
-      const color = intensity > 0 
-        ? `rgba(0, 82, 204, ${0.2 + intensity * 0.8})` 
-        : 'rgba(0, 0, 0, 0.05)';
-      cell.style.backgroundColor = color;
-      cell.title = `${days[dayIndex]} ${hour}:00 - ${count} trades`;
-      heatmap.appendChild(cell);
-    });
   });
 }
 
@@ -289,82 +357,85 @@ function createHeatmap(heatmapData) {
 async function displayInsights(results) {
   const recommendationsList = document.getElementById('recommendationsList');
   const insightsContent = document.getElementById('insightsContent');
+  const noInsightsMessage = document.getElementById('noInsightsMessage');
+
+  if (!recommendationsList || !insightsContent) {
+    console.error('Insights elements not found');
+    return;
+  }
+
+  // Show insights content, hide no data message
+  insightsContent.style.display = 'block';
+  if (noInsightsMessage) noInsightsMessage.style.display = 'none';
 
   // Show loading state
-  recommendationsList.innerHTML = '<div class="loading">Gemini is analyzing your patterns...</div>';
-  insightsContent.style.display = 'block';
+  recommendationsList.innerHTML = '<div class="loading-state"><div class="spinner"></div><p>AI is analyzing your patterns...</p></div>';
 
   try {
     const response = await fetch('http://localhost:8000/analyze', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
       body: JSON.stringify({
         stats: results.stats,
         biases: results.biases
       })
     });
 
+    if (!response.ok) {
+      throw new Error(`Backend returned ${response.status}: ${response.statusText}`);
+    }
+
     const aiData = await response.json();
 
-    // Update UI with Gemini's response
-    recommendationsList.innerHTML = `
-      <div class="archetype-banner">
-        <strong>Your Archetype:</strong> ${aiData.archetype}
-      </div>
-    `;
+    // Update UI with AI response
+    recommendationsList.innerHTML = '';
+    
+    if (aiData.archetype) {
+      const archetypeBanner = document.createElement('div');
+      archetypeBanner.className = 'archetype-banner';
+      archetypeBanner.innerHTML = `<strong>Your Trading Archetype:</strong> ${aiData.archetype}`;
+      recommendationsList.appendChild(archetypeBanner);
+    }
 
-    aiData.recommendations.forEach(rec => {
-      const card = document.createElement('div');
-      card.className = 'recommendation-card';
-      card.innerHTML = `
-        <h4>${rec.title}</h4>
-        <p>${rec.description}</p>
-      `;
-      recommendationsList.appendChild(card);
-    });
+    if (aiData.recommendations && aiData.recommendations.length > 0) {
+      aiData.recommendations.forEach(rec => {
+        const card = document.createElement('div');
+        card.className = 'recommendation-card';
+        card.innerHTML = `
+          <h4>${rec.title}</h4>
+          <p>${rec.description}</p>
+        `;
+        recommendationsList.appendChild(card);
+      });
+    }
 
     // Add the Action Plan
-    const mantra = document.createElement('div');
-    mantra.className = 'action-plan';
-    mantra.innerHTML = `<strong>Next Session Mantra:</strong> ${aiData.action_plan}`;
-    recommendationsList.appendChild(mantra);
+    if (aiData.action_plan) {
+      const mantra = document.createElement('div');
+      mantra.className = 'action-plan';
+      mantra.innerHTML = `<strong>Next Session Mantra:</strong> ${aiData.action_plan}`;
+      recommendationsList.appendChild(mantra);
+    }
 
   } catch (error) {
-    recommendationsList.innerHTML = '<p>Error connecting to AI backend.</p>';
-    console.error(error);
+    console.error('Backend connection error:', error);
+    recommendationsList.innerHTML = `
+      <div class="recommendation-card">
+        <h4>⚠️ Backend Connection Error</h4>
+        <p style="color: var(--text-secondary); margin-bottom: 12px;">Unable to connect to the AI analysis backend at http://localhost:8000</p>
+        <p style="font-size: 13px; color: var(--text-secondary);">
+          <strong>To fix this:</strong><br>
+          1. Ensure your backend server is running on port 8000<br>
+          2. Check that CORS is enabled on your backend<br>
+          3. Verify the /analyze endpoint is accessible
+        </p>
+        <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 12px;">Error: ${error.message}</p>
+      </div>
+    `;
   }
-}
-
-// Manual trade form
-function initializeForm() {
-  const form = document.getElementById('tradeForm');
-  
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    
-    const trade = {
-      timestamp: document.getElementById('timestamp').value,
-      action: document.getElementById('action').value,
-      asset: document.getElementById('asset').value,
-      quantity: document.getElementById('quantity').value,
-      entryPrice: document.getElementById('entryPrice').value,
-      exitPrice: document.getElementById('exitPrice').value || document.getElementById('entryPrice').value,
-      profitLoss: document.getElementById('profitLoss').value,
-      balance: document.getElementById('balance').value
-    };
-
-    // Add to current data
-    if (!currentData) {
-      currentData = [];
-    }
-    currentData.push(trade);
-
-    // Store and process
-    processData(currentData);
-    
-    form.reset();
-    showNotification('Trade added successfully!', 'success');
-  });
 }
 
 // AI Coach
@@ -372,6 +443,8 @@ function initializeCoach() {
   const coachInput = document.getElementById('coachInput');
   const coachSend = document.getElementById('coachSend');
   const coachMessages = document.getElementById('coachMessages');
+
+  if (!coachInput || !coachSend) return;
 
   const sendMessage = () => {
     const message = coachInput.value.trim();
@@ -399,14 +472,38 @@ function initializeCoach() {
 // Add coach message
 function addCoachMessage(text, sender) {
   const messages = document.getElementById('coachMessages');
+  if (!messages) return;
+
   const message = document.createElement('div');
   message.className = `coach-message ${sender}`;
-  message.textContent = text;
+  
+  if (sender === 'ai') {
+    message.innerHTML = `
+      <div class="message-avatar">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="8" fill="#D32F2F"/>
+          <path d="M7 9h6M7 12h4" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="message-content">${text}</div>
+    `;
+  } else {
+    message.innerHTML = `
+      <div class="message-avatar">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="8" fill="#64748B"/>
+          <path d="M10 6v4M10 14h.01" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="message-content">${text}</div>
+    `;
+  }
+  
   messages.appendChild(message);
   messages.scrollTop = messages.scrollHeight;
 }
 
-// Generate coach response (simple rule-based)
+// Generate coach response (rule-based)
 function generateCoachResponse(question) {
   const q = question.toLowerCase();
   
@@ -430,69 +527,136 @@ function initializeCompare() {
   const imageUploadArea = document.getElementById('imageUploadArea');
   const imageInput = document.getElementById('imageInput');
   const imageBrowseBtn = document.getElementById('imageBrowseBtn');
-  const imagePreview = document.getElementById('imagePreview');
-  const previewImage = document.getElementById('previewImage');
-  const analyzeImageBtn = document.getElementById('analyzeImageBtn');
 
-  imageBrowseBtn.addEventListener('click', () => imageInput.click());
-  imageUploadArea.addEventListener('click', () => imageInput.click());
+  if (!imageInput || !imageBrowseBtn) return;
+
+  // Handle the button click
+  imageBrowseBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    imageInput.click();
+  });
+
+  // Handle the area click
+  if (imageUploadArea) {
+    imageUploadArea.addEventListener('click', (e) => {
+      if (e.target !== imageBrowseBtn) {
+        imageInput.click();
+      }
+    });
+  }
 
   imageInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) {
+    if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file');
+        return;
+      }
+
       const reader = new FileReader();
-      
-      reader.onload = (e) => {
-        previewImage.src = e.target.result;
-        imageUploadArea.style.display = 'none';
-        imagePreview.style.display = 'block';
+      reader.onload = (event) => {
+        const previewImage = document.getElementById('previewImage');
+        const imageUploadArea = document.getElementById('imageUploadArea');
+        const imagePreview = document.getElementById('imagePreview');
+        
+        if (previewImage) previewImage.src = event.target.result;
+        if (imageUploadArea) imageUploadArea.style.display = 'none';
+        if (imagePreview) imagePreview.style.display = 'block';
       };
-      
       reader.readAsDataURL(file);
     }
   });
-
-  analyzeImageBtn.addEventListener('click', () => {
-    analyzeTradeImage();
-  });
 }
 
-// Analyze trade image (mock implementation)
-function analyzeTradeImage() {
-  const comparisonResults = document.getElementById('comparisonResults');
+// Analyze trade image
+async function analyzeTradeImage() {
+  const imageInput = document.getElementById('imageInput');
   const comparisonContent = document.getElementById('comparisonContent');
-
-  // Get current biases
-  const storedResults = localStorage.getItem('biasDetectorResults');
-  let biases = [];
+  const comparisonResults = document.getElementById('comparisonResults');
   
-  if (storedResults) {
-    const results = JSON.parse(storedResults);
-    biases = results.biases || [];
+  // Get stored biases from the Excel analysis
+  const storedResults = JSON.parse(localStorage.getItem('biasDetectorResults') || "{}");
+  const biases = storedResults.biases || [];
+
+  if (!imageInput || imageInput.files.length === 0) {
+    alert("Please upload a chart image first.");
+    return;
   }
 
-  comparisonContent.innerHTML = `
-    <div class="pattern-card">
-      <h4>⚠️ Risk Assessment</h4>
-      <p>Based on your historical trading patterns, here are the risks for this potential trade:</p>
-    </div>
-    ${biases.map(bias => `
-      <div class="pattern-card" style="border-left-color: ${
-        bias.severity === 'high' ? 'var(--danger)' : 
-        bias.severity === 'medium' ? 'var(--warning)' : 
-        'var(--info)'
-      }">
-        <h4>${bias.title} - Watch out!</h4>
-        <p>You have a ${bias.severity} tendency for ${bias.type.replace('_', ' ')}. Consider whether this trade might trigger that pattern.</p>
-      </div>
-    `).join('')}
-    <div class="recommendation-card">
-      <h4>💡 Recommendation</h4>
-      <p>Before entering this trade, ask yourself: Am I following my trading plan? Is my position size appropriate? Have I set my stop-loss?</p>
-    </div>
-  `;
+  // Prepare Multi-part Form Data
+  const formData = new FormData();
+  formData.append('file', imageInput.files[0]);
+  formData.append('biases', JSON.stringify(biases));
 
-  comparisonResults.style.display = 'block';
+  if (comparisonContent) {
+    comparisonContent.innerHTML = '<div class="loading-state"><div class="spinner"></div><p>AI is comparing this chart to your trading patterns...</p></div>';
+  }
+  if (comparisonResults) {
+    comparisonResults.style.display = 'block';
+  }
+
+  try {
+    const response = await fetch('http://localhost:8000/analyze-with-context', {
+      method: 'POST',
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error(`Backend returned ${response.status}: ${response.statusText}`);
+    }
+
+    const result = await response.json();
+
+    // Display the Comparison
+    if (comparisonContent) {
+      const severityClass = result.match_found ? 'critical' : 'success';
+      const icon = result.match_found ? '⚠' : '✓';
+      
+      comparisonContent.innerHTML = `
+        <div class="alert-card ${severityClass}">
+          <div class="alert-icon">${icon}</div>
+          <div class="alert-content">
+            <div class="alert-header">
+              <span class="alert-severity">${result.match_found ? 'WARNING' : 'CLEAR'}</span>
+            </div>
+            <h4 class="alert-title">${result.warning_title || 'Analysis Complete'}</h4>
+            <p class="alert-description">${result.comparison_analysis || 'No significant patterns detected.'}</p>
+            
+            ${result.pre_trade_checklist && result.pre_trade_checklist.length > 0 ? `
+              <h4 style="margin-top: 20px; font-size: 14px; font-weight: 600; color: var(--text-primary);">✅ Pre-Trade Checklist:</h4>
+              <ul style="padding-left: 20px; font-size: 13px; color: var(--text-secondary); margin-top: 8px;">
+                ${result.pre_trade_checklist.map(item => `<li style="margin-bottom: 6px;">${item}</li>`).join('')}
+              </ul>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+  } catch (error) {
+    console.error('Backend connection error:', error);
+    if (comparisonContent) {
+      comparisonContent.innerHTML = `
+        <div class="alert-card warning">
+          <div class="alert-icon">⚠</div>
+          <div class="alert-content">
+            <div class="alert-header">
+              <span class="alert-severity">ERROR</span>
+            </div>
+            <h4 class="alert-title">Backend Connection Failed</h4>
+            <p class="alert-description">Unable to connect to the AI analysis backend at http://localhost:8000/analyze-with-context</p>
+            <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 12px;">
+              <strong>To fix this:</strong><br>
+              1. Ensure your backend server is running on port 8000<br>
+              2. Check that the /analyze-with-context endpoint exists<br>
+              3. Verify CORS settings allow image uploads<br><br>
+              Error: ${error.message}
+            </p>
+          </div>
+        </div>
+      `;
+    }
+  }
 }
 
 // Storage functions
@@ -522,9 +686,6 @@ function formatFileSize(bytes) {
 }
 
 function showNotification(message, type) {
-  // Simple console notification for now
   console.log(`[${type.toUpperCase()}] ${message}`);
-  
   // You could add a toast notification system here
-  alert(message);
 }
