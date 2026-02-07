@@ -286,39 +286,53 @@ function createHeatmap(heatmapData) {
 }
 
 // Display insights
-function displayInsights(results) {
-  const noInsightsMessage = document.getElementById('noInsightsMessage');
-  const insightsContent = document.getElementById('insightsContent');
+async function displayInsights(results) {
   const recommendationsList = document.getElementById('recommendationsList');
-  const patternsList = document.getElementById('patternsList');
+  const insightsContent = document.getElementById('insightsContent');
 
-  noInsightsMessage.style.display = 'none';
+  // Show loading state
+  recommendationsList.innerHTML = '<div class="loading">Gemini is analyzing your patterns...</div>';
   insightsContent.style.display = 'block';
 
-  // Display recommendations
-  recommendationsList.innerHTML = '';
-  results.recommendations.forEach(rec => {
-    const card = document.createElement('div');
-    card.className = 'recommendation-card';
-    card.innerHTML = `
-      <h4>${rec.title}</h4>
-      <p>${rec.description}</p>
-      <p style="margin-top: var(--space-sm); font-size: 13px; opacity: 0.9;"><strong>Action:</strong> ${rec.action}</p>
-    `;
-    recommendationsList.appendChild(card);
-  });
+  try {
+    const response = await fetch('http://localhost:8000/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        stats: results.stats,
+        biases: results.biases
+      })
+    });
 
-  // Display patterns
-  patternsList.innerHTML = '';
-  results.patterns.forEach(pattern => {
-    const card = document.createElement('div');
-    card.className = 'pattern-card';
-    card.innerHTML = `
-      <h4>${pattern.title}</h4>
-      <p>${pattern.description}</p>
+    const aiData = await response.json();
+
+    // Update UI with Gemini's response
+    recommendationsList.innerHTML = `
+      <div class="archetype-banner">
+        <strong>Your Archetype:</strong> ${aiData.archetype}
+      </div>
     `;
-    patternsList.appendChild(card);
-  });
+
+    aiData.recommendations.forEach(rec => {
+      const card = document.createElement('div');
+      card.className = 'recommendation-card';
+      card.innerHTML = `
+        <h4>${rec.title}</h4>
+        <p>${rec.description}</p>
+      `;
+      recommendationsList.appendChild(card);
+    });
+
+    // Add the Action Plan
+    const mantra = document.createElement('div');
+    mantra.className = 'action-plan';
+    mantra.innerHTML = `<strong>Next Session Mantra:</strong> ${aiData.action_plan}`;
+    recommendationsList.appendChild(mantra);
+
+  } catch (error) {
+    recommendationsList.innerHTML = '<p>Error connecting to AI backend.</p>';
+    console.error(error);
+  }
 }
 
 // Manual trade form
