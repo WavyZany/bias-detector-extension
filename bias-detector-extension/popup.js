@@ -41,42 +41,71 @@ function initializeUpload() {
   const processBtn = document.getElementById('processBtn');
   const fileInfo = document.getElementById('fileInfo');
 
-  // Click to browse
-  browseBtn.addEventListener('click', () => fileInput.click());
-  uploadArea.addEventListener('click', () => fileInput.click());
+  // Click to browse - with better event handling
+  if (browseBtn) {
+    browseBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('Browse button clicked');
+      fileInput.click();
+    });
+  }
+  
+  if (uploadArea) {
+    uploadArea.addEventListener('click', (e) => {
+      // Only trigger if clicking the area itself, not the button
+      if (e.target === uploadArea || e.target.closest('.upload-icon') || e.target.tagName === 'H3' || e.target.tagName === 'P') {
+        console.log('Upload area clicked');
+        fileInput.click();
+      }
+    });
+  }
 
   // Drag and drop
-  uploadArea.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    uploadArea.classList.add('drag-over');
-  });
+  if (uploadArea) {
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = 'var(--primary-light)';
+      uploadArea.style.backgroundColor = '#fef5f5';
+    });
 
-  uploadArea.addEventListener('dragleave', () => {
-    uploadArea.classList.remove('drag-over');
-  });
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.style.borderColor = 'var(--border-color)';
+      uploadArea.style.backgroundColor = 'var(--bg-secondary)';
+    });
 
-  uploadArea.addEventListener('drop', (e) => {
-    e.preventDefault();
-    uploadArea.classList.remove('drag-over');
-    const files = e.dataTransfer.files;
-    if (files.length > 0) {
-      handleFile(files[0]);
-    }
-  });
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = 'var(--border-color)';
+      uploadArea.style.backgroundColor = 'var(--bg-secondary)';
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        console.log('File dropped:', files[0].name);
+        handleFile(files[0]);
+      }
+    });
+  }
 
   // File input change
-  fileInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) {
-      handleFile(e.target.files[0]);
-    }
-  });
+  if (fileInput) {
+    fileInput.addEventListener('change', (e) => {
+      console.log('File input changed');
+      if (e.target.files.length > 0) {
+        console.log('File selected:', e.target.files[0].name);
+        handleFile(e.target.files[0]);
+      }
+    });
+  }
 
   // Process button
-  processBtn.addEventListener('click', () => {
-    if (currentData) {
-      processData(currentData);
-    }
-  });
+  if (processBtn) {
+    processBtn.addEventListener('click', () => {
+      console.log('Process button clicked');
+      if (currentData) {
+        processData(currentData);
+      }
+    });
+  }
 }
 
 // Handle file upload
@@ -126,12 +155,25 @@ function handleFile(file) {
 
 // Process and analyze data
 function processData(data) {
-  document.getElementById('analysisLoading').style.display = 'block';
-  document.getElementById('analysisResults').style.display = 'none';
-  document.getElementById('noDataMessage').style.display = 'none';
+  // Show the hidden tabs
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+    if (btn.dataset.tab !== 'upload') {
+      btn.style.display = 'block';
+      btn.classList.remove('disabled');
+    }
+  });
 
   // Switch to analysis tab
   document.querySelector('[data-tab="analyze"]').click();
+
+  // Check if analysis elements exist
+  const analysisLoading = document.getElementById('analysisLoading');
+  const analysisResults = document.getElementById('analysisResults');
+  const noDataMessage = document.getElementById('noDataMessage');
+
+  if (analysisLoading) analysisLoading.style.display = 'block';
+  if (analysisResults) analysisResults.style.display = 'none';
+  if (noDataMessage) noDataMessage.style.display = 'none';
 
   // Simulate processing delay for better UX
   setTimeout(() => {
@@ -157,40 +199,50 @@ function processData(data) {
       // Display results
       displayAnalysis(results);
 
-      document.getElementById('analysisLoading').style.display = 'none';
-      document.getElementById('analysisResults').style.display = 'block';
+      if (analysisLoading) analysisLoading.style.display = 'none';
+      if (analysisResults) analysisResults.style.display = 'block';
     } catch (error) {
       console.error('Analysis error:', error);
       showNotification('Error analyzing data: ' + error.message, 'error');
-      document.getElementById('analysisLoading').style.display = 'none';
+      if (analysisLoading) analysisLoading.style.display = 'none';
     }
   }, 1000);
 }
 
 // Display analysis results
 function displayAnalysis(results) {
-  // Update stats
-  document.getElementById('totalTrades').textContent = results.stats.totalTrades;
-  document.getElementById('winRate').textContent = results.stats.winRate + '%';
-  document.getElementById('totalPL').textContent = '$' + results.stats.totalPL;
-  document.getElementById('avgTradeSize').textContent = '$' + results.stats.avgTradeSize;
+  // Update stats if elements exist
+  const totalTrades = document.getElementById('totalTrades');
+  const winRate = document.getElementById('winRate');
+  const totalPL = document.getElementById('totalPL');
+  const avgTradeSize = document.getElementById('avgTradeSize');
+
+  if (totalTrades) totalTrades.textContent = results.stats.totalTrades;
+  if (winRate) winRate.textContent = results.stats.winRate + '%';
+  if (totalPL) totalPL.textContent = '$' + results.stats.totalPL;
+  if (avgTradeSize) avgTradeSize.textContent = '$' + results.stats.avgTradeSize;
 
   // Display biases
   const biasCards = document.getElementById('biasCards');
-  biasCards.innerHTML = '';
+  if (biasCards) {
+    biasCards.innerHTML = '';
 
-  if (results.biases.length === 0) {
-    biasCards.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: var(--space-lg);">🎉 No significant biases detected! You\'re trading with good discipline.</p>';
-  } else {
-    results.biases.forEach(bias => {
-      const card = createBiasCard(bias);
-      biasCards.appendChild(card);
-    });
+    if (results.biases.length === 0) {
+      biasCards.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 40px;">🎉 No significant biases detected! You\'re trading with good discipline.</p>';
+    } else {
+      results.biases.forEach(bias => {
+        const card = createBiasCard(bias);
+        biasCards.appendChild(card);
+      });
+    }
   }
 
-  // Create charts
-  createPLChart(analyzer.getTimelineData());
-  createHeatmap(analyzer.getHeatmapData());
+  // Create charts if elements exist
+  const plChart = document.getElementById('plChart');
+  const heatmap = document.getElementById('heatmap');
+
+  if (plChart) createPLChart(analyzer.getTimelineData());
+  if (heatmap) createHeatmap(analyzer.getHeatmapData());
 
   // Update insights tab
   displayInsights(results);
@@ -235,8 +287,8 @@ function createPLChart(timelineData) {
       datasets: [{
         label: 'Cumulative P/L',
         data: timelineData.map(d => d.cumulativePL),
-        borderColor: '#0052CC',
-        backgroundColor: 'rgba(0, 82, 204, 0.1)',
+        borderColor: '#C62828',
+        backgroundColor: 'rgba(198, 40, 40, 0.1)',
         tension: 0.4,
         fill: true
       }]
@@ -276,7 +328,7 @@ function createHeatmap(heatmapData) {
       cell.className = 'heatmap-cell';
       const intensity = maxValue > 0 ? count / maxValue : 0;
       const color = intensity > 0 
-        ? `rgba(0, 82, 204, ${0.2 + intensity * 0.8})` 
+        ? `rgba(198, 40, 40, ${0.2 + intensity * 0.8})` 
         : 'rgba(0, 0, 0, 0.05)';
       cell.style.backgroundColor = color;
       cell.title = `${days[dayIndex]} ${hour}:00 - ${count} trades`;
@@ -292,39 +344,45 @@ function displayInsights(results) {
   const recommendationsList = document.getElementById('recommendationsList');
   const patternsList = document.getElementById('patternsList');
 
-  noInsightsMessage.style.display = 'none';
-  insightsContent.style.display = 'block';
+  if (noInsightsMessage) noInsightsMessage.style.display = 'none';
+  if (insightsContent) insightsContent.style.display = 'block';
 
   // Display recommendations
-  recommendationsList.innerHTML = '';
-  results.recommendations.forEach(rec => {
-    const card = document.createElement('div');
-    card.className = 'recommendation-card';
-    card.innerHTML = `
-      <h4>${rec.title}</h4>
-      <p>${rec.description}</p>
-      <p style="margin-top: var(--space-sm); font-size: 13px; opacity: 0.9;"><strong>Action:</strong> ${rec.action}</p>
-    `;
-    recommendationsList.appendChild(card);
-  });
+  if (recommendationsList) {
+    recommendationsList.innerHTML = '';
+    results.recommendations.forEach(rec => {
+      const card = document.createElement('div');
+      card.className = 'recommendation-card';
+      card.innerHTML = `
+        <h4>${rec.title}</h4>
+        <p>${rec.description}</p>
+        <p style="margin-top: 12px; font-size: 13px; opacity: 0.9;"><strong>Action:</strong> ${rec.action}</p>
+      `;
+      recommendationsList.appendChild(card);
+    });
+  }
 
   // Display patterns
-  patternsList.innerHTML = '';
-  results.patterns.forEach(pattern => {
-    const card = document.createElement('div');
-    card.className = 'pattern-card';
-    card.innerHTML = `
-      <h4>${pattern.title}</h4>
-      <p>${pattern.description}</p>
-    `;
-    patternsList.appendChild(card);
-  });
+  if (patternsList) {
+    patternsList.innerHTML = '';
+    results.patterns.forEach(pattern => {
+      const card = document.createElement('div');
+      card.className = 'pattern-card';
+      card.innerHTML = `
+        <h4>${pattern.title}</h4>
+        <p>${pattern.description}</p>
+      `;
+      patternsList.appendChild(card);
+    });
+  }
 }
 
 // Manual trade form
 function initializeForm() {
   const form = document.getElementById('tradeForm');
   
+  if (!form) return;
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     
@@ -359,6 +417,8 @@ function initializeCoach() {
   const coachSend = document.getElementById('coachSend');
   const coachMessages = document.getElementById('coachMessages');
 
+  if (!coachInput || !coachSend) return;
+
   const sendMessage = () => {
     const message = coachInput.value.trim();
     if (!message) return;
@@ -385,6 +445,8 @@ function initializeCoach() {
 // Add coach message
 function addCoachMessage(text, sender) {
   const messages = document.getElementById('coachMessages');
+  if (!messages) return;
+
   const message = document.createElement('div');
   message.className = `coach-message ${sender}`;
   message.textContent = text;
@@ -420,6 +482,8 @@ function initializeCompare() {
   const previewImage = document.getElementById('previewImage');
   const analyzeImageBtn = document.getElementById('analyzeImageBtn');
 
+  if (!imageUploadArea || !imageInput) return;
+
   imageBrowseBtn.addEventListener('click', () => imageInput.click());
   imageUploadArea.addEventListener('click', () => imageInput.click());
 
@@ -438,15 +502,19 @@ function initializeCompare() {
     }
   });
 
-  analyzeImageBtn.addEventListener('click', () => {
-    analyzeTradeImage();
-  });
+  if (analyzeImageBtn) {
+    analyzeImageBtn.addEventListener('click', () => {
+      analyzeTradeImage();
+    });
+  }
 }
 
 // Analyze trade image (mock implementation)
 function analyzeTradeImage() {
   const comparisonResults = document.getElementById('comparisonResults');
   const comparisonContent = document.getElementById('comparisonContent');
+
+  if (!comparisonResults || !comparisonContent) return;
 
   // Get current biases
   const storedResults = localStorage.getItem('biasDetectorResults');
@@ -463,10 +531,10 @@ function analyzeTradeImage() {
       <p>Based on your historical trading patterns, here are the risks for this potential trade:</p>
     </div>
     ${biases.map(bias => `
-      <div class="pattern-card" style="border-left-color: ${
-        bias.severity === 'high' ? 'var(--danger)' : 
-        bias.severity === 'medium' ? 'var(--warning)' : 
-        'var(--info)'
+      <div class="pattern-card" style="border-left: 3px solid ${
+        bias.severity === 'high' ? '#C62828' : 
+        bias.severity === 'medium' ? '#F57C00' : 
+        '#1976D2'
       }">
         <h4>${bias.title} - Watch out!</h4>
         <p>You have a ${bias.severity} tendency for ${bias.type.replace('_', ' ')}. Consider whether this trade might trigger that pattern.</p>
@@ -496,6 +564,15 @@ function loadStoredData() {
     const results = JSON.parse(storedResults);
     
     analyzer.loadTrades(currentData);
+    
+    // Show the hidden tabs
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+      if (btn.dataset.tab !== 'upload') {
+        btn.style.display = 'block';
+        btn.classList.remove('disabled');
+      }
+    });
+    
     displayAnalysis(results);
   }
 }
@@ -508,9 +585,7 @@ function formatFileSize(bytes) {
 }
 
 function showNotification(message, type) {
-  // Simple console notification for now
   console.log(`[${type.toUpperCase()}] ${message}`);
-  
-  // You could add a toast notification system here
+  // Simple alert for now - you can replace with a better toast system
   alert(message);
 }
