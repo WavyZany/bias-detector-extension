@@ -329,33 +329,7 @@
               <div id="recommendationsList"></div>
             </div>
 
-            <!-- AI Coach -->
-            <div class="coach-section">
-              <h3 class="section-heading">AI Trading Coach</h3>
-              <div class="coach-card">
-                <div class="coach-messages" id="coachMessages">
-                  <div class="coach-message ai">
-                    <div class="message-avatar">
-                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                        <circle cx="10" cy="10" r="8" fill="#D32F2F"/>
-                        <path d="M7 9h6M7 12h4" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-                      </svg>
-                    </div>
-                    <div class="message-content">
-                      Hello! I'm your AI trading coach. Ask me anything about risk management, position sizing, or trading psychology.
-                    </div>
-                  </div>
-                </div>
-                <div class="coach-input-wrapper">
-                  <input type="text" id="coachInput" placeholder="Ask your AI coach anything..." class="coach-input">
-                  <button id="coachSend" class="coach-send-btn">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                      <path d="M2 10l16-8-8 16-2-8-6-0z" fill="currentColor"/>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </div>
+            
           </div>
         </div>
       </section>
@@ -378,7 +352,7 @@
                 </svg>
               </div>
               <h4 class="image-upload-title">Upload trade screenshot or stock chart</h4>
-              <p class="image-upload-subtitle">Drag & drop or click to browse</p>
+              <p class="image-upload-subtitle">PNG, JPG, or screenshot of any trading chart</p>
               <input type="file" id="imageInput" accept="image/*" hidden>
               <button class="btn-upload" id="imageBrowseBtn">Browse Images</button>
             </div>
@@ -387,12 +361,20 @@
               <div class="image-preview-wrapper">
                 <img id="previewImage" alt="Trade preview" class="preview-image">
               </div>
-              <button class="btn-analyze" id="analyzeImageBtn" onclick="analyzeTradeImage()">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M14 6l-6 6-4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                Analyze Trade
-              </button>
+              <div class="image-actions">
+                <button class="btn-secondary-action" id="changeImageBtn">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  Change Image
+                </button>
+                <button class="btn-analyze" id="analyzeImageBtn">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M14 6l-6 6-4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Analyze Against My Biases
+                </button>
+              </div>
             </div>
           </div>
 

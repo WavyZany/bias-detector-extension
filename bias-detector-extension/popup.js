@@ -527,15 +527,33 @@ function initializeCompare() {
   const imageUploadArea = document.getElementById('imageUploadArea');
   const imageInput = document.getElementById('imageInput');
   const imageBrowseBtn = document.getElementById('imageBrowseBtn');
+  const analyzeImageBtn = document.getElementById('analyzeImageBtn');
+  const changeImageBtn = document.getElementById('changeImageBtn');
 
   if (!imageInput || !imageBrowseBtn) return;
 
-  // Handle the button click
+  // Handle the browse button click
   imageBrowseBtn.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
     imageInput.click();
   });
+
+  // Handle the change image button click
+  if (changeImageBtn) {
+    changeImageBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      imageInput.click();
+    });
+  }
+
+  // Handle the analyze button click
+  if (analyzeImageBtn) {
+    analyzeImageBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      analyzeTradeImage();
+    });
+  }
 
   // Handle the area click
   if (imageUploadArea) {
@@ -546,6 +564,7 @@ function initializeCompare() {
     });
   }
 
+  // Handle file selection
   imageInput.addEventListener('change', (e) => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
@@ -559,10 +578,14 @@ function initializeCompare() {
         const previewImage = document.getElementById('previewImage');
         const imageUploadArea = document.getElementById('imageUploadArea');
         const imagePreview = document.getElementById('imagePreview');
+        const comparisonResults = document.getElementById('comparisonResults');
         
         if (previewImage) previewImage.src = event.target.result;
         if (imageUploadArea) imageUploadArea.style.display = 'none';
         if (imagePreview) imagePreview.style.display = 'block';
+        
+        // Hide previous results when new image is uploaded
+        if (comparisonResults) comparisonResults.style.display = 'none';
       };
       reader.readAsDataURL(file);
     }
@@ -574,23 +597,58 @@ async function analyzeTradeImage() {
   const imageInput = document.getElementById('imageInput');
   const comparisonContent = document.getElementById('comparisonContent');
   const comparisonResults = document.getElementById('comparisonResults');
+  const analyzeBtn = document.getElementById('analyzeImageBtn');
   
   // Get stored biases from the Excel analysis
   const storedResults = JSON.parse(localStorage.getItem('biasDetectorResults') || "{}");
   const biases = storedResults.biases || [];
 
+  // Validation
   if (!imageInput || imageInput.files.length === 0) {
     alert("Please upload a chart image first.");
     return;
   }
 
-  // Prepare Multi-part Form Data
+  // Check if they have analyzed data
+  if (biases.length === 0) {
+    if (comparisonContent) {
+      comparisonContent.innerHTML = `
+        <div class="alert-card warning">
+          <div class="alert-icon">⚠</div>
+          <div class="alert-content">
+            <div class="alert-header">
+              <span class="alert-severity">NO DATA</span>
+            </div>
+            <h4 class="alert-title">Upload Trading Data First</h4>
+            <p class="alert-description">To compare this chart against your biases, you need to upload and analyze your trading history first. Go to the "Upload Data" tab to get started.</p>
+          </div>
+        </div>
+      `;
+    }
+    if (comparisonResults) comparisonResults.style.display = 'block';
+    return;
+  }
+
+  // Disable button during analysis
+  if (analyzeBtn) {
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = 'Analyzing...';
+  }
+
+  // Prepare FormData
   const formData = new FormData();
   formData.append('file', imageInput.files[0]);
   formData.append('biases', JSON.stringify(biases));
 
+  // Show loading state
   if (comparisonContent) {
-    comparisonContent.innerHTML = '<div class="loading-state"><div class="spinner"></div><p>AI is comparing this chart to your trading patterns...</p></div>';
+    comparisonContent.innerHTML = `
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>AI is analyzing this chart against your ${biases.length} detected bias${biases.length !== 1 ? 'es' : ''}...</p>
+        <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 8px;">This may take a few seconds</p>
+      </div>
+    `;
   }
   if (comparisonResults) {
     comparisonResults.style.display = 'block';
@@ -603,36 +661,52 @@ async function analyzeTradeImage() {
     });
 
     if (!response.ok) {
-      throw new Error(`Backend returned ${response.status}: ${response.statusText}`);
+      const errorText = await response.text();
+      throw new Error(`Backend returned ${response.status}: ${errorText}`);
     }
 
     const result = await response.json();
+    console.log('Analysis result:', result);
 
     // Display the Comparison
     if (comparisonContent) {
       const severityClass = result.match_found ? 'critical' : 'success';
       const icon = result.match_found ? '⚠' : '✓';
+      const severityLabel = result.match_found ? 'WARNING' : 'CLEAR TO TRADE';
+      
+      let checklistHTML = '';
+      if (result.pre_trade_checklist && result.pre_trade_checklist.length > 0) {
+        checklistHTML = `
+          <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+            <h4 style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px;">
+              ✅ Pre-Trade Checklist
+            </h4>
+            <ul style="padding-left: 20px; font-size: 13px; color: var(--text-secondary); margin: 0;">
+              ${result.pre_trade_checklist.map(item => `
+                <li style="margin-bottom: 8px; line-height: 1.5;">${item}</li>
+              `).join('')}
+            </ul>
+          </div>
+        `;
+      }
       
       comparisonContent.innerHTML = `
         <div class="alert-card ${severityClass}">
           <div class="alert-icon">${icon}</div>
           <div class="alert-content">
             <div class="alert-header">
-              <span class="alert-severity">${result.match_found ? 'WARNING' : 'CLEAR'}</span>
+              <span class="alert-severity">${severityLabel}</span>
             </div>
             <h4 class="alert-title">${result.warning_title || 'Analysis Complete'}</h4>
-            <p class="alert-description">${result.comparison_analysis || 'No significant patterns detected.'}</p>
-            
-            ${result.pre_trade_checklist && result.pre_trade_checklist.length > 0 ? `
-              <h4 style="margin-top: 20px; font-size: 14px; font-weight: 600; color: var(--text-primary);">✅ Pre-Trade Checklist:</h4>
-              <ul style="padding-left: 20px; font-size: 13px; color: var(--text-secondary); margin-top: 8px;">
-                ${result.pre_trade_checklist.map(item => `<li style="margin-bottom: 6px;">${item}</li>`).join('')}
-              </ul>
-            ` : ''}
+            <p class="alert-description" style="white-space: pre-line; line-height: 1.6;">
+              ${result.comparison_analysis || 'No significant patterns detected.'}
+            </p>
+            ${checklistHTML}
           </div>
         </div>
       `;
     }
+
   } catch (error) {
     console.error('Backend connection error:', error);
     if (comparisonContent) {
@@ -641,19 +715,35 @@ async function analyzeTradeImage() {
           <div class="alert-icon">⚠</div>
           <div class="alert-content">
             <div class="alert-header">
-              <span class="alert-severity">ERROR</span>
+              <span class="alert-severity">CONNECTION ERROR</span>
             </div>
-            <h4 class="alert-title">Backend Connection Failed</h4>
-            <p class="alert-description">Unable to connect to the AI analysis backend at http://localhost:8000/analyze-with-context</p>
-            <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 12px;">
-              <strong>To fix this:</strong><br>
-              1. Ensure your backend server is running on port 8000<br>
-              2. Check that the /analyze-with-context endpoint exists<br>
-              3. Verify CORS settings allow image uploads<br><br>
+            <h4 class="alert-title">Unable to Connect to Backend</h4>
+            <p class="alert-description">
+              The AI analysis service at <code>http://localhost:8000</code> is not responding.
+            </p>
+            <div style="margin-top: 16px; padding: 12px; background: var(--bg-tertiary); border-radius: 6px; font-size: 12px;">
+              <strong>Troubleshooting Steps:</strong><br>
+              1. Ensure your Python backend is running: <code>python backend.py</code><br>
+              2. Check that it's running on port 8000<br>
+              3. Verify your GOOGLE_API_KEY is set in .env<br>
+              4. Check the console for detailed error messages
+            </div>
+            <p style="font-size: 11px; color: var(--text-tertiary); margin-top: 12px; font-family: monospace;">
               Error: ${error.message}
             </p>
           </div>
         </div>
+      `;
+    }
+  } finally {
+    // Re-enable button
+    if (analyzeBtn) {
+      analyzeBtn.disabled = false;
+      analyzeBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M14 6l-6 6-4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Analyze Against My Biases
       `;
     }
   }

@@ -1115,7 +1115,6 @@ body {
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 24px;
-  text-align: center;
 }
 
 .image-preview-wrapper {
@@ -1123,12 +1122,41 @@ body {
   border-radius: 8px;
   overflow: hidden;
   background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
 }
 
 .preview-image {
   width: 100%;
   max-height: 400px;
   object-fit: contain;
+  display: block;
+}
+
+.image-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.btn-secondary-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-secondary-action:hover {
+  background: var(--bg-secondary);
+  border-color: var(--slate-400);
 }
 
 .btn-analyze {
@@ -1151,6 +1179,12 @@ body {
   background: var(--primary-red-dark);
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
+}
+
+.btn-analyze:disabled {
+  background: var(--slate-300);
+  cursor: not-allowed;
+  transform: none;
 }
 
 .comparison-results-section {
